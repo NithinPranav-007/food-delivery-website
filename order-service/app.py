@@ -1,57 +1,42 @@
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import json
-import signal
-import sys
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from pymongo import MongoClient
+from bson.objectid import ObjectId
+import os
+from datetime import datetime
 
-# In-memory storage for demo
-orders = []
+app = Flask(__name__)
+CORS(app)
 
-class OrderHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        if self.path == '/orders':
-            self.send_response(200)
-            self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps(orders).encode())
-        else:
-            self.send_response(404)
-            self.end_headers()
+# MongoDB connection
+MONGODB_URI = os.getenv('MONGODB_URI', 'mongodb://localhost:27017/food_delivery')
+client = MongoClient(MONGODB_URI)
+db = client.food_delivery
+orders_collection = db.orders
 
-    def do_POST(self):
-        if self.path == '/orders':
-            content_length = int(self.headers['Content-Length'])
-            post_data = self.rfile.read(content_length)
-            order_data = json.loads(post_data.decode())
-            order = {'id': len(orders) + 1, **order_data}
-            orders.append(order)
-            print(f"Order created: {order}")
-            self.send_response(201)
-            self.send_header('Content-type', 'application/json')
-            self.send_header('Access-Control-Allow-Origin', '*')
-            self.end_headers()
-            self.wfile.write(json.dumps(order).encode())
-        else:
-            self.send_response(404)
-            self.end_headers()
+@app.route('/orders', methods=['GET'])
+def get_orders():
+    try:
+        orders = list(orders_collection.find())
+        # Convert ObjectId to string for JSON serialization
+        for order in orders:
+            order['_id'] = str(order['_id'])
+        return jsonify(orders)
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
-        self.end_headers()
-
-def signal_handler(sig, frame):
-    print('Shutting down Order Service...')
-    sys.exit(0)
+@app.route('/orders', methods=['POST'])
+def create_order():
+    try:
+        order_data = request.get_json()
+        order_data['createdAt'] = datetime.utcnow()
+        result = orders_collection.insert_one(order_data)
+        order_data['_id'] = str(result.inserted_id)
+        print(f"Order created: {order_data}")
+        return jsonify(order_data), 201
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 if __name__ == '__main__':
-    signal.signal(signal.SIGINT, signal_handler)
-    server = HTTPServer(('localhost', 5000), OrderHandler)
-    print('Order Service running on port 5000')
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print('Server stopped')
-        server.shutdown()
+    port = int(os.getenv('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)

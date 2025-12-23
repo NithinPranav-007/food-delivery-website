@@ -7,7 +7,9 @@
     "cluster": "pm2 start index.js -i max"
   },
   "dependencies": {
-    "express": "^4.17.1"
+    "express": "^4.17.1",
+    "mongoose": "^8.0.0",
+    "cors": "^2.8.5"
   },
   "devDependencies": {
     "pm2": "^5.2.0"

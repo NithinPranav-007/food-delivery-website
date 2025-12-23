@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodieHub - Hyper-Realistic Food Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #ff6b35;
+            --secondary: #f7931e;
+            --accent: #4ecdc4;
+            --dark: #2d3436;
+            --light: #f8f9fa;
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+            --shadow-lg: 0 20px 60px rgba(0,0,0,0.15);
+            --border-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+            padding: 120px 2rem 80px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            animation: slideUp 1s ease-out;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .featured-section {
+            padding: 80px 0;
+            background: var(--light);
+        }
+
+        .restaurants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .restaurant-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .restaurant-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .restaurant-info {
+            padding: 1.5rem;
+        }
+
+        .restaurant-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .dashboard {
+            padding: 80px 0;
+            background: white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid #e9ecef;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .card-icon.primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; }
+        .card-icon.success { background: linear-gradient(135deg, var(--success), #00cec9); color: white; }
+        .card-icon.accent { background: linear-gradient(135deg, var(--accent), #55a3ff); color: white; }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        .list-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .list-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+            transition: var(--transition);
+        }
+
+        .list-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .footer {
+            background: var(--dark);
+            color: white;
+            padding: 3rem 0 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero-stats { flex-direction: column; gap: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo"><i class="fas fa-utensils"></i> FoodieHub</div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <h1>Delicious Food,<br>Delivered Fast</h1>
+            <p>Experience delicious dining with our curated selection of restaurants. Fresh ingredients, expert chefs, and lightning-fast delivery.</p>
+            <div class="hero-stats">
+                <div><div class="stat-number">500+</div><div>Restaurants</div></div>
+                <div><div class="stat-number">50K+</div><div>Happy Customers</div></div>
+                <div><div class="stat-number">15min</div><div>Avg Delivery</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-section">
+        <div class="container">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem;">Featured Restaurants</h2>
+                <p style="color: #636e72;">Discover amazing cuisines from top-rated restaurants</p>
+            </div>
+            <div class="restaurants-grid">
+                <div class="restaurant-card">
+                    <div class="restaurant-image">🍕</div>
+                    <div class="restaurant-info">
+                        <div class="restaurant-name">Bella Italia</div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <div>★★★★★ 4.8</div>
+                            <div>25-35 min</div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <span style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem;">Italian</span>
+                            <span style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem;">Pizza</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="restaurant-card">
+                    <div class="restaurant-image">🍱</div>
+                    <div class="restaurant-info">
+                        <div class="restaurant-name">Sakura Sushi</div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <div>★★★★★ 4.9</div>
+                            <div>20-30 min</div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <span style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem;">Japanese</span>
+                            <span style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem;">Sushi</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="restaurant-card">
+                    <div class="restaurant-image">🍛</div>
+                    <div class="restaurant-info">
+                        <div class="restaurant-name">Spice Route</div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                            <div>★★★★★ 4.7</div>
+                            <div>30-40 min</div>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <span style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem;">Indian</span>
+                            <span style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 12px; font-size: 0.8rem;">Spicy</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard">
+        <div class="container">
+            <div id="alert" class="alert"></div>
+            <div class="dashboard-grid">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon primary"><i class="fas fa-user-plus"></i></div>
+                            <h3 style="font-size: 1.3rem; font-weight: 600;">User Management</h3>
+                        </div>
+                        <form id="userForm">
+                            <div class="form-group">
+                                <input type="text" id="userName" placeholder="Full Name" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="email" id="userEmail" placeholder="Email" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="tel" id="userPhone" placeholder="Phone">
+                            </div>
+                            <button type="submit" class="btn"><i class="fas fa-user-plus"></i> Create Account</button>
+                        </form>
+                        <div class="list-container" id="usersList"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon success"><i class="fas fa-shopping-cart"></i></div>
+                            <h3 style="font-size: 1.3rem; font-weight: 600;">Place Order</h3>
+                        </div>
+                        <form id="orderForm">
+                            <div class="form-group">
+                                <select id="userId" required><option value="">Select User</option></select>
+                            </div>
+                            <div class="form-group">
+                                <select id="restaurant" required>
+                                    <option value="">Select Restaurant</option>
+                                    <option value="Bella Italia">Bella Italia</option>
+                                    <option value="Sakura Sushi">Sakura Sushi</option>
+                                    <option value="Spice Route">Spice Route</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="orderItem" placeholder="Food Item" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="number" id="quantity" value="1" min="1" max="10" required>
+                            </div>
+                            <button type="submit" class="btn"><i class="fas fa-shopping-cart"></i> Place Order</button>
+                        </form>
+                        <div class="list-container" id="ordersList"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon accent"><i class="fas fa-rocket"></i></div>
+                            <h3 style="font-size: 1.3rem; font-weight: 600;">Quick Order</h3>
+                        </div>
+                        <form id="quickOrderForm">
+                            <div class="form-group">
+                                <input type="number" id="quickUserId" placeholder="User ID" required>
+                            </div>
+                            <div class="form-group">
+                                <select id="quickItem" required>
+                                    <option value="">Choose Item</option>
+                                    <option value="Margherita Pizza">🍕 Pizza - $18.99</option>
+                                    <option value="California Roll">🍱 Sushi - $14.99</option>
+                                    <option value="Butter Chicken">🍛 Curry - $16.99</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn"><i class="fas fa-bolt"></i> Order Now</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-icon primary"><i class="fas fa-history"></i></div>
+                            <h3 style="font-size: 1.3rem; font-weight: 600;">Order History</h3>
+                        </div>
+                        <button class="btn" onclick="loadOrders()" style="background: #636e72;"><i class="fas fa-sync"></i> Refresh</button>
+                        <div class="list-container" id="recentOrdersList"></div>
+                    </div>
+                </div>
+
+                <div class="sidebar">
+                    <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem;">Dashboard Stats</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="totalUsers">0</div>
+                            <div style="font-size: 0.8rem; color: #636e72;">Users</div>
+                        </div>
+                        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 700; color: var(--primary);" id="totalOrders">0</div>
+                            <div style="font-size: 0.8rem; color: #636e72;">Orders</div>
+                        </div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; padding: 1rem; border-radius: 8px; text-align: center;">
+                        <i class="fas fa-crown" style="font-size: 1.5rem;"></i>
+                        <div style="font-weight: 600;">Delivery Service</div>
+                        <div style="font-size: 0.8rem; opacity: 0.9;">Free delivery over $25</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div style="max-width: 800px; margin: 0 auto; padding: 0 2rem;">
+            <h3><i class="fas fa-utensils"></i> FoodieHub</h3>
+            <p>Delivering happiness, one meal at a time.</p>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE = 'http://localhost:3000';
+
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+            setTimeout(() => alert.style.display = 'none', 5000);
+        }
+
+        function setLoading(button, loading) {
+            button.disabled = loading;
+            if (loading) button.innerHTML = '<span class="loading"></span>Processing...';
+            else button.innerHTML = button.innerHTML.replace('<span class="loading"></span>Processing...', button.dataset.original || 'Submit');
+        }
+
+        document.getElementById('userForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = e.target.querySelector('button');
+            button.dataset.original = button.innerHTML;
+            setLoading(button, true);
+
+            try {
+                const response = await fetch(`${API_BASE}/users`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: document.getElementById('userName').value,
+                        email: document.getElementById('userEmail').value,
+                        phone: document.getElementById('userPhone').value
+                    })
+                });
+                if (response.ok) {
+                    showAlert('User created successfully!');
+                    e.target.reset();
+                    loadUsers();
+                }
+            } catch (error) {
+                showAlert('Error creating user', 'error');
+            } finally {
+                setLoading(button, false);
+            }
+        });
+
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users`);
+                const users = await response.json();
+                document.getElementById('usersList').innerHTML = users.map(u =>
+                    `<div class="list-item"><strong>${u.name}</strong><br><small>ID: ${u.id} • ${u.email}</small></div>`
+                ).join('');
+                document.getElementById('userId').innerHTML = '<option value="">Select User</option>' +
+                    users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+                document.getElementById('totalUsers').textContent = users.length;
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        document.getElementById('orderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = e.target.querySelector('button');
+            button.dataset.original = button.innerHTML;
+            setLoading(button, true);
+
+            try {
+                const response = await fetch(`${API_BASE}/orders`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: parseInt(document.getElementById('userId').value),
+                        restaurant: document.getElementById('restaurant').value,
+                        item: document.getElementById('orderItem').value,
+                        quantity: parseInt(document.getElementById('quantity').value)
+                    })
+                });
+                if (response.ok) {
+                    showAlert('Order placed successfully!');
+                    e.target.reset();
+                    loadOrders();
+                }
+            } catch (error) {
+                showAlert('Error placing order', 'error');
+            } finally {
+                setLoading(button, false);
+            }
+        });
+
+        document.getElementById('quickOrderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const button = e.target.querySelector('button');
+            button.dataset.original = button.innerHTML;
+            setLoading(button, true);
+
+            try {
+                const response = await fetch(`${API_BASE}/place-order`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userId: parseInt(document.getElementById('quickUserId').value),
+                        item: document.getElementById('quickItem').value
+                    })
+                });
+                const result = await response.json();
+                showAlert(result.message || 'Order placed!');
+                e.target.reset();
+                loadOrders();
+            } catch (error) {
+                showAlert('Error placing order', 'error');
+            } finally {
+                setLoading(button, false);
+            }
+        });
+
+        async function loadOrders() {
+            try {
+                const response = await fetch(`${API_BASE}/orders`);
+                const orders = await response.json();
+                const html = orders.map(o => `
+                    <div class="list-item">
+                        <strong>${o.item}</strong><br>
+                        <small>Order #${o.id} • User ${o.userId} • ${o.restaurant || 'Restaurant'}</small>
+                    </div>
+                `).join('');
+                document.getElementById('ordersList').innerHTML = html;
+                document.getElementById('recentOrdersList').innerHTML = html;
+                document.getElementById('totalOrders').textContent = orders.length;
+            } catch (error) {
+                console.error('Error loading orders:', error);
+            }
+        }
+
+        window.onload = () => {
+            loadUsers();
+            loadOrders();
+        };
+    </script>
+</body>
+</html>
